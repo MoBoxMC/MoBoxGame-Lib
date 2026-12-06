@@ -1,0 +1,7 @@
+name: MoBoxGame-Lib
+main: org.moboxmc.MoBoxGame.Lib.Spigot.MoBoxGameLibSpigotPlugin
+version: 0.1.0-SNAPSHOT
+author: MoBoxMC
+description: MoBoxGame 系列插件共享基础库
+website: https://github.com/MoBoxMC/MoBoxGame-Lib
+load: STARTUP

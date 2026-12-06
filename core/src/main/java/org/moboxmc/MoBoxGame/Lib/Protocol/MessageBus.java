@@ -79,6 +79,43 @@ public class MessageBus implements RawMessageHandler {
         }
     }
 
+    /**
+     * 注销某个消息类型的处理器，供业务插件停用时清理。
+     */
+    public void unregister(MessageType type, MessageHandler handler) {
+        if (type == null || handler == null) {
+            return;
+        }
+        List<MessageHandler> list = handlers.get(type);
+        if (list == null) {
+            return;
+        }
+        list.remove(handler);
+        if (list.isEmpty()) {
+            handlers.remove(type,list);
+        }
+    }
+
+    /**
+     * 从所有消息类型和全局处理器中注销同一个处理器。
+     */
+    public void unregister(MessageHandler handler) {
+        if (handler == null) {
+            return;
+        }
+        for (Map.Entry<MessageType,List<MessageHandler>> entry : handlers.entrySet()) {
+            List<MessageHandler> list = entry.getValue();
+            list.remove(handler);
+            if (list.isEmpty()) {
+                handlers.remove(entry.getKey(),list);
+            }
+        }
+        globalHandlers.remove(handler);
+    }
+
+    /**
+     * 清空全部处理器。仅供共享 Lib 插件停用或整体重载时使用。
+     */
     public void clearHandlers() {
         handlers.clear();
         globalHandlers.clear();

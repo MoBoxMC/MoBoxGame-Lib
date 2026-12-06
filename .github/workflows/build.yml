@@ -25,6 +25,22 @@ jobs:
         run: |
           chmod +x mvnw
           ./mvnw -B clean verify
+      - name: Verify shared Lib plugin jars
+        run: |
+          spigot_jar="$(ls spigot/target/MoBoxGame-Lib-Spigot-*.jar)"
+          bungee_jar="$(ls bungee/target/MoBoxGame-Lib-Bungee-*.jar)"
+
+          jar tf "$spigot_jar" | grep -qx 'plugin.yml'
+          jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          ! jar tf "$spigot_jar" | grep -q '^org/bukkit/'
+          ! jar tf "$spigot_jar" | grep -q '^com/google/gson/'
+          ! jar tf "$spigot_jar" | grep -q '^org/yaml/snakeyaml/'
+
+          jar tf "$bungee_jar" | grep -qx 'bungee.yml'
+          jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          ! jar tf "$bungee_jar" | grep -q '^net/md_5/bungee/api/'
+          ! jar tf "$bungee_jar" | grep -q '^com/google/gson/'
+          ! jar tf "$bungee_jar" | grep -q '^org/yaml/snakeyaml/'
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:

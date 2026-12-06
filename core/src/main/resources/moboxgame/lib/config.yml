@@ -7,6 +7,10 @@
 #Lib 不校验该键，也不把它当作 Lib 版本
 config-version: 1
 
+#当前后端服务器在网络协议中的唯一标识
+#例如 proxy、lobby-01、hunter-01
+server-id: "server-01"
+
 #是否输出调试日志
 #生产环境建议保持 false，排查跨服消息时临时开启
 debug: false

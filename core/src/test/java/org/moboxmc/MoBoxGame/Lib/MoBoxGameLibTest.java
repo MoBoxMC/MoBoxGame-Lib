@@ -38,12 +38,12 @@ public class MoBoxGameLibTest {
         TestConfigService configService = new TestConfigService(new MapConfig(configMap),new MapConfig(messagesMap));
         MoBoxGameLib lib = new MoBoxGameLib(new TestPlatformAdapter(),configService);
 
-        assertEquals("0.1.0",lib.getVersion());
+        assertEquals("0.1.0-SNAPSHOT",lib.getVersion());
         assertEquals(1,lib.getProtocolVersion());
 
         lib.reload();
 
-        assertEquals("0.1.0",lib.getVersion());
+        assertEquals("0.1.0-SNAPSHOT",lib.getVersion());
         assertEquals(1,lib.getProtocolVersion());
     }
 

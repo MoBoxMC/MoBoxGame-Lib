@@ -27,6 +27,7 @@
 - 具体小游戏规则。
 - 其他插件目录或业务数据库表的 DAO。
 - BungeeCord 或 Spigot 全局单例的静态持有。
+- 把 Lib 类 shade 进业务插件；业务插件必须依赖共享 `MoBoxGame-Lib` 插件。
 - 明文密码、Token、API Key 或真实账号信息。
 
 ## 模块
@@ -34,8 +35,16 @@
 | 模块 | 边界 |
 |---|---|
 | `core` | 不依赖 BungeeCord/Spigot API；Gson、SnakeYAML 以 provided 使用 |
-| `bungee` | 只封装 BungeeCord 插件、调度器、玩家和插件消息 |
-| `spigot` | 只封装 Spigot 插件、调度器、玩家和插件消息 |
+| `bungee` | 可独立部署的共享 Lib 插件：BungeeCord 适配层 + core |
+| `spigot` | 可独立部署的共享 Lib 插件：Spigot 适配层 + core |
+
+## 共享 Lib 依赖约定
+
+- 业务插件 Maven 依赖 `MoBoxGame-Lib-Spigot` 或 `MoBoxGame-Lib-Bungee`，作用域 `provided`。
+- Spigot `plugin.yml` 使用 `depend: [MoBoxGame-Lib]` 或 `softdepend: [MoBoxGame-Lib]`。
+- Bungee `bungee.yml` 使用 `depends: [MoBoxGame-Lib]` 或 `softDepends: [MoBoxGame-Lib]`。
+- Spigot 通过 `ServicesManager` 获取 `LibApi`；Bungee 通过 `BungeeLibProvider` 获取。
+- 业务插件不得自行 `new MoBoxGameLib`，不得把 Lib 打进自己的 JAR。
 
 ## 构建
 
@@ -63,5 +72,6 @@
 3. 没有新增 `System.out`、`printStackTrace`、`var`、`stream()`、Lombok。
 4. 配置模板保持完整中文注释和短横线键名，默认文件不覆盖用户已有文件。
 5. 新增或修改的消息类型、载荷、MOTD 字段和配置键已写入开发文档。
-6. 没有新增 `getInstance()`、`BasicInfo` 或 camelCase YAML 键。
-7. 不提交 `target/`、日志、数据库、真实凭据和其他插件目录。
+6. 共享 Lib 插件 JAR 已通过内容校验：包含描述文件和 core，不包含服务端 API、Gson、SnakeYAML。
+7. 没有新增 `getInstance()`、`BasicInfo` 或 camelCase YAML 键。
+8. 不提交 `target/`、日志、数据库、真实凭据和其他插件目录。
