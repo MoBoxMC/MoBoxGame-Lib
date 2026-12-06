@@ -1,0 +1,30 @@
+#MoBoxGame-Lib 默认消息模板
+#支持 & 颜色代码
+#支持 {0}、{1} 这类位置参数，也支持 {name} 这类命名参数
+#本文件首次启动时释放，后续不会覆盖已有文件
+
+#统一消息前缀
+prefix: "&b[MoBoxGame] &r"
+
+#通用消息
+general:
+  no-permission: "&c你没有执行这个操作的权限"
+  player-only: "&c这个命令只能由玩家执行"
+  unknown-command: "&c未知命令，输入 /{0} 查看帮助"
+  reload-success: "&a配置已重新加载"
+  reload-failed: "&c配置重载失败：{0}"
+  internal-error: "&c发生内部错误，请联系管理员"
+
+#跨服消息
+protocol:
+  version-mismatch: "&c跨服消息协议版本不匹配：本机 {0}，收到 {1}"
+  invalid-message: "&c收到无效的跨服消息，已丢弃"
+  unknown-type: "&e收到未知跨服消息类型：{0}"
+  send-failed: "&c跨服消息发送失败：{0}"
+
+#MOTD 第一行状态文本
+#第二行机器行由 DefaultMotdCodec 生成，不走语言文件
+motd:
+  line1-waiting: "&bMoBoxGame &7| &a等待中"
+  line1-running: "&bMoBoxGame &7| &e游戏中"
+  line1-offline: "&bMoBoxGame &7| &c离线"
