@@ -48,12 +48,23 @@ public class MoBoxGameLib implements LibApi {
         this.messageBus = new MessageBus(platform,this.messageCodec,channel);
         platform.getLogger().setDebug(config.getBoolean("debug",false));
         checkProtocolVersion(config);
+        checkConfigVersion(config);
     }
 
     private void checkProtocolVersion(Config config) {
         int configured = config.getInt("protocol.version",ProtocolVersion.CURRENT);
         if (configured != ProtocolVersion.CURRENT) {
             platform.getLogger().warn("配置协议版本 " + configured + " 与 Lib 协议版本 " + ProtocolVersion.CURRENT + " 不一致");
+        }
+    }
+
+    private void checkConfigVersion(Config config) {
+        int configured = config.getInt("config-version",LibVersion.CONFIG_VERSION);
+        if (configured > LibVersion.CONFIG_VERSION) {
+            throw new IllegalStateException("配置版本 " + configured + " 高于 Lib 支持版本 " + LibVersion.CONFIG_VERSION);
+        }
+        if (configured < LibVersion.CONFIG_VERSION) {
+            platform.getLogger().warn("配置版本 " + configured + " 低于 Lib 支持版本 " + LibVersion.CONFIG_VERSION + "，请迁移配置");
         }
     }
 
@@ -98,6 +109,7 @@ public class MoBoxGameLib implements LibApi {
         Config config = configService.getConfig();
         platform.getLogger().setDebug(config.getBoolean("debug",false));
         checkProtocolVersion(config);
+        checkConfigVersion(config);
         String newChannel = config.getString("protocol.channel",ProtocolVersion.CHANNEL);
         if (!oldChannel.equals(newChannel)) {
             platform.getLogger().warn("消息通道配置已变化：" + oldChannel + " -> " + newChannel + "，需要重启插件后生效");
@@ -148,6 +160,16 @@ public class MoBoxGameLib implements LibApi {
     @Override
     public Config getConfig() {
         return configService.getConfig();
+    }
+
+    @Override
+    public boolean isMotdEnabled() {
+        return getConfig().getBoolean("motd.enabled",true);
+    }
+
+    @Override
+    public boolean isMotdMachineLineEnabled() {
+        return getConfig().getBoolean("motd.machine-line-enabled",true);
     }
 
     @Override

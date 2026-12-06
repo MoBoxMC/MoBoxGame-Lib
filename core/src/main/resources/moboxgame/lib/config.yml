@@ -1,10 +1,10 @@
 #MoBoxGame-Lib 默认配置模板
 #本文件由插件首次启动时释放到自己的数据目录
 #后续启动只读取，不覆盖已有文件，因此可以放心补充注释和自定义配置项
-#升级配置结构时递增 configVersion，由具体插件决定是否迁移
+#YAML 键统一使用小写短横线命名
 
-#配置版本号
-configVersion: 1
+#配置结构版本，升级配置结构时递增
+config-version: 1
 
 #是否输出调试日志
 #生产环境建议保持 false，排查跨服消息时临时开启
@@ -20,15 +20,15 @@ protocol:
   #修改后需要重启相关插件，不能热切换
   channel: "moboxgame:network"
 
-#MOTD 房间状态
+#MOTD 开关
+#人类可读文本统一在 messages.yml 的 motd.* 键中维护
 motd:
-  #是否启用第二行机器可读状态
-  #关闭后代理只能使用 Bungee ping 的在线人数和最大人数
-  machineLineEnabled: true
+  #是否发布 MOTD 第一行
+  enabled: true
 
-  #第一行人类可读文本
-  #支持 & 颜色代码；{state} 会替换为当前状态显示名
-  line1: "&bMoBoxGame &7| &a{state}"
+  #是否发布第二行 Lib 机器行
+  #关闭后代理只能使用 Bungee ping 的在线人数和最大人数
+  machine-line-enabled: true
 
 #消息文件
 messages:

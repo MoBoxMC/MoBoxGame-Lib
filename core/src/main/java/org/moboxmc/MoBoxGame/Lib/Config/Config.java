@@ -6,7 +6,7 @@ import java.util.Map;
 /**
  * 只读配置访问接口。
  *
- * 键使用点号路径，例如 protocol.channel。
+ * 键使用点号路径；YAML 层键名使用小写短横线，例如 protocol.channel、motd.machine-line-enabled。
  */
 public interface Config {
     boolean contains(String path);

@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class YamlConfigServiceTest {
@@ -25,8 +26,15 @@ public class YamlConfigServiceTest {
 
         assertTrue(Files.exists(dataDirectory.resolve("config.yml")));
         assertTrue(Files.exists(dataDirectory.resolve("messages.yml")));
+        assertEquals(1,service.getConfig().getInt("config-version",0));
+        assertTrue(service.getConfig().getBoolean("motd.enabled",false));
+        assertTrue(service.getConfig().getBoolean("motd.machine-line-enabled",false));
+        assertFalse(service.getConfig().contains("motd.line1"));
+        assertFalse(service.getConfig().contains("configVersion"));
+        assertFalse(service.getConfig().contains("machineLineEnabled"));
         assertEquals("moboxgame:network",service.getConfig().getString("protocol.channel",""));
         assertEquals("&b[MoBoxGame] &r",service.getMessages().getString("prefix",""));
+        assertTrue(service.getMessages().contains("motd.line1-waiting"));
 
         Path configPath = dataDirectory.resolve("config.yml");
         String content = new String(Files.readAllBytes(configPath),StandardCharsets.UTF_8);

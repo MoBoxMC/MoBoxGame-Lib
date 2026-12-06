@@ -22,7 +22,8 @@ protocol:
   unknown-type: "&e收到未知跨服消息类型：{0}"
   send-failed: "&c跨服消息发送失败：{0}"
 
-#MOTD 第一行状态文本
+#MOTD 人类可读文本
+#MOTD 开关在 config.yml 的 motd.enabled 与 motd.machine-line-enabled
 #第二行机器行由 DefaultMotdCodec 生成，不走语言文件
 motd:
   line1-waiting: "&bMoBoxGame &7| &a等待中"

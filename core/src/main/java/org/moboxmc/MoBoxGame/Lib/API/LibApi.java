@@ -11,6 +11,8 @@ import org.moboxmc.MoBoxGame.Lib.Protocol.PayloadCodec;
 
 /**
  * MoBoxGame-Lib 对外门面接口。
+ *
+ * 通过实例获取，不提供静态 getInstance()。
  */
 public interface LibApi {
     void start();
@@ -36,6 +38,16 @@ public interface LibApi {
     ConfigService getConfigService();
 
     Config getConfig();
+
+    /**
+     * MOTD 第一行总开关，读取 config.yml 的 motd.enabled。
+     */
+    boolean isMotdEnabled();
+
+    /**
+     * Lib 机器行开关，读取 config.yml 的 motd.machine-line-enabled。
+     */
+    boolean isMotdMachineLineEnabled();
 
     MessageService getMessages();
 

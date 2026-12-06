@@ -5,7 +5,10 @@
 - 技术栈锁定：Java 8 代码风格；不使用 Lombok、`var`、`stream()`、`record`、`Optional` 作为业务写法。
 - 公共代码保持 Java 8 字节码兼容；BungeeCord 适配层可按代理版本要求选择更高构建 JDK。
 - 中文注释、中文日志、中文配置说明；不用 emoji。
-- 公共 API、消息协议和数据库结构变更必须同步更新 `../Plan/MoBoxGame-Lib-开发文档.md`。
+- 公共 API、消息协议、配置键和数据库结构变更必须同步更新 `../Plan/MoBoxGame-Lib-开发文档.md`。
+- YAML 键统一使用小写短横线；Java 字段仍使用小驼峰。
+- MOTD 开关放在 `config.yml`，人类可读文本放在 `messages.yml`，不维护两套文本。
+- `MoBoxGameLib` 是实例门面，不得新增静态 `getInstance()`、`BasicInfo` 或可变静态业务状态。
 - 保持一致比“更现代”更重要，修改前先阅读同包同类实现。
 
 ## 仓库边界
@@ -57,6 +60,7 @@
 1. `.\mvnw.cmd -B clean verify` 通过。
 2. Core 单元测试全部通过。
 3. 没有新增 `System.out`、`printStackTrace`、`var`、`stream()`、Lombok。
-4. 配置模板保持完整中文注释，默认文件不覆盖用户已有文件。
-5. 新增或修改的消息类型、载荷、MOTD 字段已写入开发文档。
-6. 不提交 `target/`、日志、数据库、真实凭据和其他插件目录。
+4. 配置模板保持完整中文注释和短横线键名，默认文件不覆盖用户已有文件。
+5. 新增或修改的消息类型、载荷、MOTD 字段和配置键已写入开发文档。
+6. 没有新增 `getInstance()`、`BasicInfo` 或 camelCase YAML 键。
+7. 不提交 `target/`、日志、数据库、真实凭据和其他插件目录。
