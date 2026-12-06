@@ -2,7 +2,12 @@ name: build
 
 on:
   push:
+    branches: [ main ]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -14,9 +19,17 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "8"
+          java-version: '8'
           cache: maven
-      - name: Build
+      - name: Build and test
         run: |
           chmod +x mvnw
           ./mvnw -B clean verify
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoBoxGame-Lib
+          path: |
+            core/target/MoBoxGame-Lib-Core-*.jar
+            bungee/target/MoBoxGame-Lib-Bungee-*.jar
+            spigot/target/MoBoxGame-Lib-Spigot-*.jar

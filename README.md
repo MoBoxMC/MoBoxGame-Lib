@@ -44,3 +44,8 @@ MoBoxGame 系列插件的公共基础库，采用 Maven 多模块结构。
 - `../Plan/基础规划.txt`
 - `../Plan/总体开发规划.md`
 - `../Plan/MoBoxGame-Lib-开发文档.md`
+## GitHub Actions 自动构建
+
+- push / pull request：自动执行 Maven 构建和测试。
+- 推送 * 标签：自动构建并创建 GitHub Release，附加 JAR 和 SHA256SUMS.txt。
+
