@@ -68,13 +68,23 @@ LibApi lib = ((BungeeLibProvider) plugin).getLibApi();
 
 业务插件不要自行 `new MoBoxGameLib`，也不要新增 `getInstance()` 静态单例。
 
+## SnakeYAML 兼容说明
+
+- 旧写法：`new YamlConfig(path,new Yaml(new SafeConstructor()))`。
+- 新写法：`new YamlConfig(path)`。
+- 优先写法：使用 `YamlConfigService` 加载配置与消息文件。
+- `YamlConfigService` 与 `YamlMessageService` 的公共 API 保持不变。
+- Paper 26.3 等现代服务端的 SnakeYAML 2.x 不再影响 Lib，因为共享插件使用私有重定位的 1.33。
+
 ## 技术基线
 
 - 代码风格保持 Java 8：不使用 Lombok、`var`、`stream`、`record` 等写法。
 - 公共模块编译目标为 Java 8 字节码。
 - 配置与消息模板使用中文注释。
 - 跨服消息协议版本为 `1`，通道为 `moboxgame:network`。
-- `core` 的 Gson 与 SnakeYAML 以 `provided` 方式声明，运行时使用服务端已提供的实现。
+- `core` 的 Gson 与 SnakeYAML 在编译期以 `provided` 方式声明。
+- 共享 Spigot/Bungee 插件内置 SnakeYAML 1.33，并重定位到 `org.moboxmc.MoBoxGame.Lib.Shaded.SnakeYaml`；Gson 仍使用服务端提供版本。
+- 业务插件不要自行引入或 shade SnakeYAML。
 
 ## 构建
 
@@ -94,7 +104,9 @@ LibApi lib = ((BungeeLibProvider) plugin).getLibApi();
 
 - Spigot JAR 包含 `plugin.yml`、核心类和 Spigot 适配层。
 - Bungee JAR 包含 `bungee.yml`、核心类和 Bungee 适配层。
-- 不包含 Spigot/Bungee API、Gson、SnakeYAML。
+- 包含私有重定位的 SnakeYAML 1.33。
+- 不包含 Spigot/Bungee API、Gson、原始 `org/yaml/snakeyaml` 命名空间。
+- 运行 `YamlCompatCheck`，在没有外部 SnakeYAML 的类加载环境中解析 `YamlConfig` 与 `YamlConfigService` 模板。
 
 ## 文档
 

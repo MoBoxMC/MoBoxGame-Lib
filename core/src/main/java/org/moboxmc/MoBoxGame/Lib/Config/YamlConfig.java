@@ -1,7 +1,5 @@
 package org.moboxmc.MoBoxGame.Lib.Config;
 
-import org.yaml.snakeyaml.Yaml;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -14,19 +12,18 @@ import java.util.Map;
  * 基于 SnakeYAML 的文件配置。
  *
  * 读取时只解析，不写回文件，因此不会丢失用户追加的注释和未知配置项。
+ * SnakeYAML 由内部 YamlSupport 创建，不暴露给业务插件。
  */
 public class YamlConfig implements Config {
     private final Path path;
-    private final Yaml yaml;
     private Map<String,Object> root;
 
-    public YamlConfig(Path path, Yaml yaml) {
+    public YamlConfig(Path path) {
         this.path = path;
-        this.yaml = yaml;
-        this.root = load(path,yaml);
+        this.root = load(path);
     }
 
-    private static Map<String,Object> load(Path path, Yaml yaml) {
+    private static Map<String,Object> load(Path path) {
         if (path == null) {
             throw new ConfigException("配置文件路径不能为空");
         }
@@ -36,7 +33,7 @@ public class YamlConfig implements Config {
         InputStream input = null;
         try {
             input = Files.newInputStream(path);
-            Object loaded = yaml.load(input);
+            Object loaded = YamlSupport.newYaml().load(input);
             if (loaded == null) {
                 return new LinkedHashMap<String,Object>();
             }
@@ -113,7 +110,7 @@ public class YamlConfig implements Config {
 
     @Override
     public void reload() {
-        this.root = load(path,yaml);
+        this.root = load(path);
     }
 
     public Path getPath() {

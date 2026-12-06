@@ -1,8 +1,5 @@
 package org.moboxmc.MoBoxGame.Lib.Config;
 
-import org.yaml.snakeyaml.Yaml;
-import org.yaml.snakeyaml.constructor.SafeConstructor;
-
 import java.nio.file.Path;
 
 /**
@@ -10,14 +7,12 @@ import java.nio.file.Path;
  *
  * 首次启动释放带中文注释的内置模板；后续只读取，不重写用户文件。
  */
-@SuppressWarnings("deprecation")
 public class YamlConfigService implements ConfigService {
     private static final String DEFAULT_CONFIG_RESOURCE = "moboxgame/lib/config.yml";
     private static final String DEFAULT_MESSAGES_RESOURCE = "moboxgame/lib/messages.yml";
 
     private final Path dataDirectory;
     private final String messagesResource;
-    private final Yaml yaml;
     private YamlConfig config;
     private YamlConfig messages;
     private Path messagesPath;
@@ -32,14 +27,13 @@ public class YamlConfigService implements ConfigService {
         }
         this.dataDirectory = dataDirectory.toAbsolutePath().normalize();
         this.messagesResource = messagesResource;
-        this.yaml = new Yaml(new SafeConstructor());
         Path configPath = this.dataDirectory.resolve("config.yml");
         ConfigTemplate.copyIfMissing(configPath,configResource);
-        this.config = new YamlConfig(configPath,this.yaml);
+        this.config = new YamlConfig(configPath);
         String messagesFile = this.config.getString("messages.file","messages.yml");
         this.messagesPath = resolveInsideDataDirectory(messagesFile);
         ConfigTemplate.copyIfMissing(this.messagesPath,messagesResource);
-        this.messages = new YamlConfig(this.messagesPath,this.yaml);
+        this.messages = new YamlConfig(this.messagesPath);
     }
 
     private Path resolveInsideDataDirectory(String fileName) {
@@ -76,7 +70,7 @@ public class YamlConfigService implements ConfigService {
         if (!newMessagesPath.equals(this.messagesPath)) {
             ConfigTemplate.copyIfMissing(newMessagesPath,messagesResource);
             this.messagesPath = newMessagesPath;
-            this.messages = new YamlConfig(newMessagesPath,this.yaml);
+            this.messages = new YamlConfig(newMessagesPath);
         } else {
             this.messages.reload();
         }

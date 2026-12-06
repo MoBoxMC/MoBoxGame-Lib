@@ -32,15 +32,32 @@ jobs:
 
           jar tf "$spigot_jar" | grep -qx 'plugin.yml'
           jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class'
+          jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/constructor/SafeConstructor.class'
           ! jar tf "$spigot_jar" | grep -q '^org/bukkit/'
           ! jar tf "$spigot_jar" | grep -q '^com/google/gson/'
           ! jar tf "$spigot_jar" | grep -q '^org/yaml/snakeyaml/'
 
           jar tf "$bungee_jar" | grep -qx 'bungee.yml'
           jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class'
+          jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/constructor/SafeConstructor.class'
           ! jar tf "$bungee_jar" | grep -q '^net/md_5/bungee/api/'
           ! jar tf "$bungee_jar" | grep -q '^com/google/gson/'
           ! jar tf "$bungee_jar" | grep -q '^org/yaml/snakeyaml/'
+
+          check_relocated_yaml() {
+            local jar="$1"
+            javap -classpath "$jar" -verbose org.moboxmc.MoBoxGame.Lib.Config.YamlSupport | grep -q 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml'
+            ! javap -classpath "$jar" -verbose org.moboxmc.MoBoxGame.Lib.Config.YamlSupport | grep -q 'org/yaml/snakeyaml'
+          }
+          check_relocated_yaml "$spigot_jar"
+          check_relocated_yaml "$bungee_jar"
+
+          mkdir -p target/compat
+          javac -encoding UTF-8 -d target/compat tools/YamlCompatCheck.java
+          java -cp "$spigot_jar:target/compat" YamlCompatCheck "$spigot_jar"
+          java -cp "$bungee_jar:target/compat" YamlCompatCheck "$bungee_jar"
       - name: Create checksums
         run: |
           sha256sum core/target/MoBoxGame-Lib-Core-*.jar bungee/target/MoBoxGame-Lib-Bungee-*.jar spigot/target/MoBoxGame-Lib-Spigot-*.jar > SHA256SUMS.txt

@@ -45,6 +45,8 @@
 - Bungee `bungee.yml` 使用 `depends: [MoBoxGame-Lib]` 或 `softDepends: [MoBoxGame-Lib]`。
 - Spigot 通过 `ServicesManager` 获取 `LibApi`；Bungee 通过 `BungeeLibProvider` 获取。
 - 业务插件不得自行 `new MoBoxGameLib`，不得把 Lib 打进自己的 JAR。
+- 共享 Lib 插件内置并重定位 SnakeYAML 1.33；业务插件不得声明、导入或 shade SnakeYAML。
+- `YamlConfigService`/`YamlMessageService` API 保持稳定；业务插件使用 `YamlConfig(Path)` 或 `YamlConfigService`。
 
 ## 构建
 
@@ -72,6 +74,6 @@
 3. 没有新增 `System.out`、`printStackTrace`、`var`、`stream()`、Lombok。
 4. 配置模板保持完整中文注释和短横线键名，默认文件不覆盖用户已有文件。
 5. 新增或修改的消息类型、载荷、MOTD 字段和配置键已写入开发文档。
-6. 共享 Lib 插件 JAR 已通过内容校验：包含描述文件和 core，不包含服务端 API、Gson、SnakeYAML。
-7. 没有新增 `getInstance()`、`BasicInfo` 或 camelCase YAML 键。
+6. 共享 Lib 插件 JAR 已通过内容校验和 `YamlCompatCheck`：包含描述文件、core 和私有重定位 SnakeYAML 1.33；不包含服务端 API、Gson、原始 SnakeYAML 命名空间。
+7. 没有新增 `getInstance()`、`BasicInfo` 或 camelCase YAML 键；业务插件没有重新引入 SnakeYAML。
 8. 不提交 `target/`、日志、数据库、真实凭据和其他插件目录。
