@@ -8,7 +8,6 @@ package org.moboxmc.MoBoxGame.Lib;
 public final class LibVersion {
     public static final String VERSION = "0.1.0";
     public static final String API_VERSION = "0.1";
-    public static final int CONFIG_VERSION = 1;
 
     private LibVersion() {
     }

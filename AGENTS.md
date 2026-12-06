@@ -7,6 +7,7 @@
 - 中文注释、中文日志、中文配置说明；不用 emoji。
 - 公共 API、消息协议、配置键和数据库结构变更必须同步更新 `../Plan/MoBoxGame-Lib-开发文档.md`。
 - YAML 键统一使用小写短横线；Java 字段仍使用小驼峰。
+- `config-version` 属于具体插件，Lib 不读取、不校验；插件自行迁移自己的配置版本。
 - MOTD 开关放在 `config.yml`，人类可读文本放在 `messages.yml`，不维护两套文本。
 - `MoBoxGameLib` 是实例门面，不得新增静态 `getInstance()`、`BasicInfo` 或可变静态业务状态。
 - 保持一致比“更现代”更重要，修改前先阅读同包同类实现。
