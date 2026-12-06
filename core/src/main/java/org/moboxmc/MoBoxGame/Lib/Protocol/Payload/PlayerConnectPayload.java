@@ -10,6 +10,8 @@ public class PlayerConnectPayload implements Payload {
     private String gameId;
     private String roomId;
     private String serverId;
+    private String matchId;
+    private boolean reconnect;
 
     public UUID getPlayerUuid() {
         return playerUuid;
@@ -41,5 +43,27 @@ public class PlayerConnectPayload implements Payload {
 
     public void setServerId(String serverId) {
         this.serverId = serverId;
+    }
+
+    /**
+     * 重连或进入已有比赛时携带的比赛短 ID，可选。
+     */
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(String matchId) {
+        this.matchId = matchId;
+    }
+
+    /**
+     * 是否为断线重连。旧版代理不传该字段时默认为 false。
+     */
+    public boolean isReconnect() {
+        return reconnect;
+    }
+
+    public void setReconnect(boolean reconnect) {
+        this.reconnect = reconnect;
     }
 }

@@ -7,6 +7,7 @@ public class GameRoom {
     private String roomId;
     private String gameId;
     private String mapId;
+    private String matchId;
     private ServerType serverType;
     private GameState state;
     private int online;
@@ -44,6 +45,17 @@ public class GameRoom {
 
     public void setMapId(String mapId) {
         this.mapId = mapId;
+    }
+
+    /**
+     * 当前比赛短 ID，可选。房间未进入比赛时为 null。
+     */
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(String matchId) {
+        this.matchId = matchId;
     }
 
     public ServerType getServerType() {

@@ -12,6 +12,7 @@ public class MotdStatus {
     private int reserved;
     private int max;
     private String mapId;
+    private String matchId;
 
     public boolean isValid() {
         return serverType != null
@@ -84,5 +85,16 @@ public class MotdStatus {
 
     public void setMapId(String mapId) {
         this.mapId = mapId;
+    }
+
+    /**
+     * 当前比赛短 ID，可选。旧格式机器行没有该字段时为 null。
+     */
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(String matchId) {
+        this.matchId = matchId;
     }
 }

@@ -7,6 +7,7 @@ public class RoomSummary {
     private String roomId;
     private String gameId;
     private String mapId;
+    private String matchId;
     private String state;
     private int online;
     private int reserved;
@@ -35,6 +36,17 @@ public class RoomSummary {
 
     public void setMapId(String mapId) {
         this.mapId = mapId;
+    }
+
+    /**
+     * 当前比赛短 ID，可选。旧版代理不传该字段时为 null。
+     */
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public void setMatchId(String matchId) {
+        this.matchId = matchId;
     }
 
     public String getState() {
