@@ -1,121 +1,131 @@
 # MoBoxGame-Lib
 
-MoBoxGame 系列插件的公共基础库，采用 Maven 多模块结构。
+## 简介
 
-## 模块
+MoBoxGame-Lib 是 MoBoxGame 系列插件共用的基础库插件，为登录、大厅、小游戏和服务端提供统一的配置、消息、MOTD 状态和跨服通信基础。
 
-| 模块 | 说明 | 产物 |
-|---|---|---|
-| `core` | 跨平台公共模型、配置、消息、协议、MOTD 编解码与工具类 | Maven 依赖 |
-| `bungee` | BungeeCord 适配层 + 核心类 | 可独立部署的共享 Lib 插件 |
-| `spigot` | Spigot 适配层 + 核心类 | 可独立部署的共享 Lib 插件 |
+它本身不包含具体游戏玩法，也不负责玩家登录、积分、VIP、等级或游戏规则。
 
-## 共享 Lib 部署方式
+## 环境要求
 
-- Spigot 后端只安装 `MoBoxGame-Lib-Spigot-*.jar`。
-- BungeeCord 代理只安装 `MoBoxGame-Lib-Bungee-*.jar`。
-- 同一个服务端不要同时安装 Spigot 和 Bungee 两个 Lib JAR。
-- 首次启动后修改 `plugins/MoBoxGame-Lib/config.yml` 的 `server-id`，与 Proxy 配置中的服务器名保持一致。
-- 其他插件不再把 Lib 打进自己的 JAR，统一依赖已部署的 `MoBoxGame-Lib` 插件。
+| 项目 | 要求 |
+|---|---|
+| Spigot/Paper 服务端 | Spigot/Paper 1.8.9 及以上，包含现代 Paper |
+| BungeeCord/Waterfall 代理 | 与当前使用的代理版本匹配 |
+| Java | Java 8 及以上；代理端 Java 版本以 BungeeCord/Waterfall 要求为准 |
+| 插件依赖 | 业务插件需要与当前 Lib 版本匹配 |
+| 其他依赖 | 无需额外安装 YAML 库 |
 
-## 业务插件依赖约定
+## 安装/部署
 
-Spigot 插件：
+### Spigot/Paper
 
-```xml
-<dependency>
-  <groupId>org.moboxmc</groupId>
-  <artifactId>MoBoxGame-Lib-Spigot</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
-  <scope>provided</scope>
-</dependency>
+1. 将 `MoBoxGame-Lib-Spigot-*.jar` 放入服务端的 `plugins/` 目录。
+2. 启动服务端。
+3. 首次启动会生成 `plugins/MoBoxGame-Lib/` 配置目录。
+4. 按“配置说明”修改 `config.yml` 后重启服务端。
+
+### BungeeCord/Waterfall
+
+1. 将 `MoBoxGame-Lib-Bungee-*.jar` 放入代理的 `plugins/` 目录。
+2. 启动代理。
+3. 首次启动会生成 `plugins/MoBoxGame-Lib/` 配置目录。
+4. 按“配置说明”修改 `config.yml` 后重启代理。
+
+### 部署注意
+
+- 同一个服务端只能安装一个 Lib 插件：Spigot/Paper 使用 Spigot 版本，BungeeCord/Waterfall 使用 Bungee 版本。
+- 不要同时安装 Spigot 和 Bungee 两个 Lib JAR。
+- 依赖 Lib 的业务插件会自动声明 `MoBoxGame-Lib` 依赖，无需手动调整加载顺序。
+- `server-id` 必须与 Proxy 配置中的服务器名保持一致。
+
+## 配置说明
+
+首次启动后，配置文件位于：
+
+```text
+plugins/MoBoxGame-Lib/config.yml
+plugins/MoBoxGame-Lib/messages.yml
 ```
 
-BungeeCord 插件：
+### config.yml
 
-```xml
-<dependency>
-  <groupId>org.moboxmc</groupId>
-  <artifactId>MoBoxGame-Lib-Bungee</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
-  <scope>provided</scope>
-</dependency>
-```
+| 键 | 说明 |
+|---|---|
+| `config-version` | 配置结构版本，由具体插件维护，不要随意修改 |
+| `server-id` | 当前服务器在网络中的唯一标识，必须与 Proxy 配置一致 |
+| `debug` | 是否输出调试日志 |
+| `protocol.version` | 跨服通信协议版本，当前为 `1`，所有服务器必须一致 |
+| `protocol.channel` | 跨服通信通道，除非统一调整，否则不要修改 |
+| `motd.enabled` | 是否发布 MOTD 第一行 |
+| `motd.machine-line-enabled` | 是否发布 MOTD 机器行 |
+| `messages.file` | 消息文件名 |
 
-描述文件：
+### messages.yml
 
-- Spigot `plugin.yml`：`depend: [MoBoxGame-Lib]` 或 `softdepend: [MoBoxGame-Lib]`
-- Bungee `bungee.yml`：`depends: [MoBoxGame-Lib]` 或 `softDepends: [MoBoxGame-Lib]`
+- `prefix`：统一消息前缀。
+- `general.*`：通用提示文本。
+- `protocol.*`：跨服通信提示文本。
+- `motd.line1-*`：MOTD 人类可读文本。
+- 支持 `&` 颜色代码。
+- 支持 `{0}`、`{1}` 位置占位符和 `{name}` 命名占位符。
 
-不要使用 shade 把 `MoBoxGame-Lib-*` 打进业务插件。
+### 修改配置
 
-## 运行时获取 Lib
+- 修改后重启服务端或代理生效。
+- Lib 本身不提供重载命令；如业务插件提供重载命令，可按对应插件说明执行。
+- 修改 `server-id`、`protocol.version`、`protocol.channel` 后必须重启。
+- 不建议在生产环境频繁修改协议版本或通信通道。
 
-Spigot 首选服务注册：
+## 命令与权限
 
-```java
-LibApi lib = Bukkit.getServicesManager().load(LibApi.class);
-```
+- **无玩家命令、无权限节点。**
+- Lib 不注册任何玩家命令或管理命令。
+- Lib 不提供任何权限节点。
+- 业务插件的命令和权限由各自插件提供。
 
-也可以把 `MoBoxGame-Lib` 插件实例转换为 `SpigotLibProvider`。
+## 兼容性/常见问题
 
-BungeeCord 使用插件实例：
+### 兼容范围
 
-```java
-Plugin plugin = ProxyServer.getInstance().getPluginManager().getPlugin("MoBoxGame-Lib");
-LibApi lib = ((BungeeLibProvider) plugin).getLibApi();
-```
+- Spigot/Paper 1.8.9 及以上。
+- 现代 Paper 服务端可直接使用。
+- BungeeCord/Waterfall 按当前代理版本使用。
+- 不需要额外安装或替换 YAML 库。
 
-业务插件不要自行 `new MoBoxGameLib`，也不要新增 `getInstance()` 静态单例。
+### 业务插件提示找不到 `MoBoxGame-Lib`
 
-## SnakeYAML 兼容说明
+- 确认已安装对应平台的 Lib JAR。
+- 确认 JAR 文件名以 `MoBoxGame-Lib-Spigot-` 或 `MoBoxGame-Lib-Bungee-` 开头。
+- 确认服务端没有同时安装两个平台的 Lib。
+- 安装后重启服务端或代理。
 
-- 旧写法：`new YamlConfig(path,new Yaml(new SafeConstructor()))`。
-- 新写法：`new YamlConfig(path)`。
-- 优先写法：使用 `YamlConfigService` 加载配置与消息文件。
-- `YamlConfigService` 与 `YamlMessageService` 的公共 API 保持不变。
-- Paper 26.3 等现代服务端的 SnakeYAML 2.x 不再影响 Lib，因为共享插件使用私有重定位的 1.33。
+### `server-id` 不一致
 
-## 技术基线
+- 检查 `plugins/MoBoxGame-Lib/config.yml` 的 `server-id`。
+- 确保与 Proxy 配置中的服务器名完全一致。
+- 修改后重启。
 
-- 代码风格保持 Java 8：不使用 Lombok、`var`、`stream`、`record` 等写法。
-- 公共模块编译目标为 Java 8 字节码。
-- 配置与消息模板使用中文注释。
-- 跨服消息协议版本为 `1`，通道为 `moboxgame:network`。
-- `core` 的 Gson 与 SnakeYAML 在编译期以 `provided` 方式声明。
-- 共享 Spigot/Bungee 插件内置 SnakeYAML 1.33，并重定位到 `org.moboxmc.MoBoxGame.Lib.Shaded.SnakeYaml`；Gson 仍使用服务端提供版本。
-- 业务插件不要自行引入或 shade SnakeYAML。
+### 配置文件没有生成
 
-## 构建
+- 确认 Lib 插件已成功加载。
+- 确认 `plugins/` 目录可写。
+- 检查服务端启动日志中是否有 Lib 加载错误。
 
-仓库内置 Maven Wrapper，不依赖本机 Maven：
+### 修改配置后没有生效
 
-```powershell
-.\mvnw.cmd -B clean verify
-```
+- 重启服务端或代理。
+- 如果业务插件提供自己的重载命令，请按业务插件说明执行。
+- Lib 本身没有玩家命令或管理命令。
 
-或：
+### 现代 Paper 启动时报 YAML 相关错误
 
-```powershell
-.\build.ps1
-```
+- 使用当前版本的 MoBoxGame-Lib。
+- 不需要额外安装、替换或升级服务端的 YAML 库。
+- 升级 Lib 后重启服务端。
 
-`build.ps1` 和 GitHub Actions 会在构建后校验共享 Lib 插件 JAR：
+### 协议版本不一致
 
-- Spigot JAR 包含 `plugin.yml`、核心类和 Spigot 适配层。
-- Bungee JAR 包含 `bungee.yml`、核心类和 Bungee 适配层。
-- 包含私有重定位的 SnakeYAML 1.33。
-- 不包含 Spigot/Bungee API、Gson、原始 `org/yaml/snakeyaml` 命名空间。
-- 运行 `YamlCompatCheck`，在没有外部 SnakeYAML 的类加载环境中解析 `YamlConfig` 与 `YamlConfigService` 模板。
-
-## 文档
-
-- [AGENTS.md](AGENTS.md)：协作约束与交付自检
-- `../Plan/基础规划.txt`
-- `../Plan/总体开发规划.md`
-- `../Plan/MoBoxGame-Lib-开发文档.md`
-
-## GitHub Actions 自动构建
-
-- push / pull request：自动执行 Maven 构建和测试，并校验共享 Lib JAR 内容。
-- 推送 `v*` 标签：自动构建并创建 GitHub Release，附加 JAR 和 `SHA256SUMS.txt`。
+- 确保所有服务器使用相同的 Lib 版本。
+- 确保所有 `config.yml` 的 `protocol.version` 都为 `1`。
+- 修改后重启全部相关服务器。
