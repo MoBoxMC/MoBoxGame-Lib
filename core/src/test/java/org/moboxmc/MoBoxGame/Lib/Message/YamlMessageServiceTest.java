@@ -1,5 +1,7 @@
 package org.moboxmc.MoBoxGame.Lib.Message;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.moboxmc.MoBoxGame.Lib.Config.MapConfig;
 
@@ -10,6 +12,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class YamlMessageServiceTest {
+    @Before
+    public void clearGlobalPrefix() {
+        MessagePrefix.clear();
+    }
+
+    @After
+    public void clearGlobalPrefixAfter() {
+        MessagePrefix.clear();
+    }
+
     @Test
     public void shouldFormatArgsAndColorCodes() {
         Map<String,Object> root = new LinkedHashMap<String,Object>();
@@ -38,5 +50,18 @@ public class YamlMessageServiceTest {
         YamlMessageService service = new YamlMessageService(new MapConfig(root));
 
         assertEquals("\u00A7a欢迎 Steve 来到 lobby-01",service.get("general.welcome",placeholders));
+    }
+
+    @Test
+    public void shouldPreferGlobalPrefixAndFallbackToLocalPrefix() {
+        Map<String,Object> root = new LinkedHashMap<String,Object>();
+        root.put("prefix","&c[Local] ");
+        YamlMessageService service = new YamlMessageService(new MapConfig(root));
+
+        MessagePrefix.set("\u00A7b[Global] \u00A7r");
+        assertEquals("\u00A7b[Global] \u00A7r",service.prefix());
+
+        MessagePrefix.clear();
+        assertEquals("\u00A7c[Local] ",service.prefix());
     }
 }

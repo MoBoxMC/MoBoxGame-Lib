@@ -21,6 +21,10 @@ public class YamlMessageService implements MessageService {
 
     @Override
     public String prefix() {
+        String globalPrefix = MessagePrefix.get();
+        if (globalPrefix != null) {
+            return globalPrefix;
+        }
         return ColorCode.translate(config.getString("prefix",""));
     }
 

@@ -63,12 +63,21 @@ plugins/MoBoxGame-Lib/messages.yml
 
 ### messages.yml
 
-- `prefix`：统一消息前缀。
+- `prefix`：全局消息前缀，默认 `&b[墨盒次元] &r`。
 - `general.*`：通用提示文本。
 - `protocol.*`：跨服通信提示文本。
 - `motd.line1-*`：MOTD 人类可读文本。
 - 支持 `&` 颜色代码。
 - 支持 `{0}`、`{1}` 位置占位符和 `{name}` 命名占位符。
+
+### 统一消息前缀
+
+- Lib 的 `messages.yml` 中的 `prefix` 是整个 MoBoxGame 网络的全局前缀。
+- 默认值：`&b[墨盒次元] &r`。
+- 优先级：Lib 全局 `prefix` 高于业务插件自己 `messages.yml` 中的 `prefix`。
+- Lib 未设置或全局前缀为空时，业务插件自动回退到自己的 `prefix`，保持兼容。
+- 修改 Lib 的 `messages.yml` 后，重载或重启共享 Lib，所有依赖插件会使用新前缀。
+- 不删除业务插件现有的消息 key；它们只作为本地回退配置保留。
 
 ### 修改配置
 

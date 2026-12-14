@@ -4,7 +4,7 @@
 #本文件首次启动时释放，后续不会覆盖已有文件
 
 #统一消息前缀
-prefix: "&b[MoBoxGame] &r"
+prefix: "&b[墨盒次元] &r"
 
 #通用消息
 general:

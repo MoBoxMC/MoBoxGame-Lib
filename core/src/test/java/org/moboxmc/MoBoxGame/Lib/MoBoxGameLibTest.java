@@ -1,9 +1,12 @@
 package org.moboxmc.MoBoxGame.Lib;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Test;
 import org.moboxmc.MoBoxGame.Lib.Config.Config;
 import org.moboxmc.MoBoxGame.Lib.Config.ConfigService;
 import org.moboxmc.MoBoxGame.Lib.Config.MapConfig;
+import org.moboxmc.MoBoxGame.Lib.Message.MessagePrefix;
 import org.moboxmc.MoBoxGame.Lib.Platform.LibLogger;
 import org.moboxmc.MoBoxGame.Lib.Platform.LibScheduler;
 import org.moboxmc.MoBoxGame.Lib.Platform.LibTask;
@@ -20,8 +23,19 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 
 public class MoBoxGameLibTest {
+    @Before
+    public void clearGlobalPrefix() {
+        MessagePrefix.clear();
+    }
+
+    @After
+    public void clearGlobalPrefixAfter() {
+        MessagePrefix.clear();
+    }
+
     @Test
     public void shouldNotTreatPluginConfigVersionAsLibVersion() {
         Map<String,Object> configMap = new LinkedHashMap<String,Object>();
@@ -45,6 +59,30 @@ public class MoBoxGameLibTest {
 
         assertEquals("0.1.0-SNAPSHOT",lib.getVersion());
         assertEquals(1,lib.getProtocolVersion());
+    }
+
+    @Test
+    public void shouldApplyRefreshAndClearGlobalPrefix() {
+        Map<String,Object> configMap = new LinkedHashMap<String,Object>();
+        Map<String,Object> protocol = new LinkedHashMap<String,Object>();
+        protocol.put("version",1);
+        protocol.put("channel","moboxgame:network");
+        configMap.put("protocol",protocol);
+
+        Map<String,Object> messagesMap = new LinkedHashMap<String,Object>();
+        messagesMap.put("prefix","&b[Lib] &r");
+        TestConfigService configService = new TestConfigService(new MapConfig(configMap),new MapConfig(messagesMap));
+        MoBoxGameLib lib = new MoBoxGameLib(new TestPlatformAdapter(),configService);
+
+        lib.start();
+        assertEquals("\u00A7b[Lib] \u00A7r",MessagePrefix.get());
+
+        messagesMap.put("prefix","&d[Updated] &r");
+        lib.reload();
+        assertEquals("\u00A7d[Updated] \u00A7r",MessagePrefix.get());
+
+        lib.stop();
+        assertNull(MessagePrefix.get());
     }
 
     private static class TestConfigService implements ConfigService {

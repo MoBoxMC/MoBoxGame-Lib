@@ -56,7 +56,7 @@ public final class YamlCompatCheck {
             if (!"server-01".equals(templateServerId)) {
                 throw new IllegalStateException("共享配置 server-id 解析失败：" + templateServerId);
             }
-            if (!"&b[MoBoxGame] &r".equals(prefix)) {
+            if (!"&b[墨盒次元] &r".equals(prefix)) {
                 throw new IllegalStateException("共享消息 prefix 解析失败：" + prefix);
             }
             System.out.println("YamlCompatCheck OK: " + jarPath.getFileName());

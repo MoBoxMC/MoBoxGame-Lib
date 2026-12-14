@@ -33,7 +33,7 @@ public class YamlConfigServiceTest {
         assertFalse(service.getConfig().contains("configVersion"));
         assertFalse(service.getConfig().contains("machineLineEnabled"));
         assertEquals("moboxgame:network",service.getConfig().getString("protocol.channel",""));
-        assertEquals("&b[MoBoxGame] &r",service.getMessages().getString("prefix",""));
+        assertEquals("&b[墨盒次元] &r",service.getMessages().getString("prefix",""));
         assertTrue(service.getMessages().contains("motd.line1-waiting"));
 
         Path configPath = dataDirectory.resolve("config.yml");

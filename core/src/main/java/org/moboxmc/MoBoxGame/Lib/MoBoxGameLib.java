@@ -3,6 +3,8 @@ package org.moboxmc.MoBoxGame.Lib;
 import org.moboxmc.MoBoxGame.Lib.API.LibApi;
 import org.moboxmc.MoBoxGame.Lib.Config.Config;
 import org.moboxmc.MoBoxGame.Lib.Config.ConfigService;
+import org.moboxmc.MoBoxGame.Lib.Message.ColorCode;
+import org.moboxmc.MoBoxGame.Lib.Message.MessagePrefix;
 import org.moboxmc.MoBoxGame.Lib.Message.MessageService;
 import org.moboxmc.MoBoxGame.Lib.Message.YamlMessageService;
 import org.moboxmc.MoBoxGame.Lib.Motd.DefaultMotdCodec;
@@ -50,6 +52,15 @@ public class MoBoxGameLib implements LibApi {
         checkProtocolVersion(config);
     }
 
+    private void applyGlobalPrefix() {
+        String prefix = configService.getMessages().getString("prefix","");
+        if (prefix == null || prefix.trim().isEmpty()) {
+            MessagePrefix.clear();
+        } else {
+            MessagePrefix.set(ColorCode.translate(prefix));
+        }
+    }
+
     private void checkProtocolVersion(Config config) {
         int configured = config.getInt("protocol.version",ProtocolVersion.CURRENT);
         if (configured != ProtocolVersion.CURRENT) {
@@ -65,6 +76,7 @@ public class MoBoxGameLib implements LibApi {
         if (started) {
             return;
         }
+        applyGlobalPrefix();
         messageBus.start();
         started = true;
         platform.getLogger().info("MoBoxGame-Lib " + LibVersion.VERSION
@@ -78,9 +90,11 @@ public class MoBoxGameLib implements LibApi {
     @Override
     public void stop() {
         if (!started) {
+            MessagePrefix.clear();
             return;
         }
         messageBus.stop();
+        MessagePrefix.clear();
         started = false;
         platform.getLogger().info("MoBoxGame-Lib 已停止");
     }
@@ -95,6 +109,7 @@ public class MoBoxGameLib implements LibApi {
         String oldChannel = messageBus.getChannel();
         configService.reload();
         messages.reload();
+        applyGlobalPrefix();
         Config config = configService.getConfig();
         platform.getLogger().setDebug(config.getBoolean("debug",false));
         checkProtocolVersion(config);
