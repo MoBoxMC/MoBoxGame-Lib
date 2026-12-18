@@ -28,6 +28,14 @@ function Assert-NoJarPrefix([string]$jarPath, [string]$prefix) {
     }
 }
 
+function Assert-OnlyLibResources([string]$jarPath) {
+    $entries = & jar tf $jarPath
+    $foreign = $entries | Where-Object { $_.StartsWith("moboxgame/") -and -not $_.EndsWith("/") -and -not $_.StartsWith("moboxgame/lib/") } | Select-Object -First 1
+    if ($foreign) {
+        throw "共享 Lib JAR 不应包含子插件资源：$foreign（$jarPath）"
+    }
+}
+
 function Assert-RelocatedSnakeYaml([string]$jarPath) {
     $output = & javap -classpath $jarPath -verbose org.moboxmc.MoBoxGame.Lib.Config.YamlSupport 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) {
@@ -61,6 +69,9 @@ try {
 
     Assert-JarEntry $bungeeJar.FullName "bungee.yml"
     Assert-JarEntry $bungeeJar.FullName "org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class"
+    Assert-JarEntry $bungeeJar.FullName "moboxgame/lib/config.yml"
+    Assert-JarEntry $bungeeJar.FullName "moboxgame/lib/messages.yml"
+    Assert-OnlyLibResources $bungeeJar.FullName
     Assert-NoJarPrefix $bungeeJar.FullName "net/md_5/bungee/api/"
     Assert-NoJarPrefix $bungeeJar.FullName "com/google/gson/"
     Assert-JarEntry $bungeeJar.FullName "org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class"
@@ -70,6 +81,9 @@ try {
 
     Assert-JarEntry $spigotJar.FullName "plugin.yml"
     Assert-JarEntry $spigotJar.FullName "org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class"
+    Assert-JarEntry $spigotJar.FullName "moboxgame/lib/config.yml"
+    Assert-JarEntry $spigotJar.FullName "moboxgame/lib/messages.yml"
+    Assert-OnlyLibResources $spigotJar.FullName
     Assert-NoJarPrefix $spigotJar.FullName "org/bukkit/"
     Assert-NoJarPrefix $spigotJar.FullName "com/google/gson/"
     Assert-JarEntry $spigotJar.FullName "org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class"

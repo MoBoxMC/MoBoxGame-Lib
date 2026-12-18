@@ -5,9 +5,12 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -44,6 +47,28 @@ public class YamlConfigServiceTest {
         service.reload();
 
         assertTrue(service.getConfig().getBoolean("debug",false));
+    }
+
+    @Test
+    public void shouldReleaseSubpluginTemplatesWithProvidedClassLoader() throws Exception {
+        File jarFile = temporaryFolder.newFile("subplugin-sidebar.jar");
+        Map<String,byte[]> entries = new LinkedHashMap<String,byte[]>();
+        entries.put("moboxgame/test/config.yml",TestResourceJar.utf8(
+                "config-version: 1\nmessages:\n  file: \"messages.yml\"\nserver-id: sidebar-test\n"));
+        entries.put("moboxgame/test/messages.yml",TestResourceJar.utf8(
+                "prefix: \"&b[Sidebar] &r\"\n"));
+        URLClassLoader loader = TestResourceJar.create(jarFile,entries);
+        try {
+            Path dataDirectory = temporaryFolder.newFolder("sidebar-data").toPath();
+            YamlConfigService service = new YamlConfigService(dataDirectory,
+                    "moboxgame/test/config.yml","moboxgame/test/messages.yml",loader);
+            assertTrue(Files.exists(dataDirectory.resolve("config.yml")));
+            assertTrue(Files.exists(dataDirectory.resolve("messages.yml")));
+            assertEquals("sidebar-test",service.getConfig().getString("server-id",""));
+            assertEquals("&b[Sidebar] &r",service.getMessages().getString("prefix",""));
+        } finally {
+            loader.close();
+        }
     }
 
     @Test

@@ -32,6 +32,9 @@ jobs:
 
           jar tf "$spigot_jar" | grep -qx 'plugin.yml'
           jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          jar tf "$spigot_jar" | grep -qx 'moboxgame/lib/config.yml'
+          jar tf "$spigot_jar" | grep -qx 'moboxgame/lib/messages.yml'
+          if jar tf "$spigot_jar" | grep '^moboxgame/.*[^/]$' | grep -qv '^moboxgame/lib/'; then exit 1; fi
           jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class'
           jar tf "$spigot_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/constructor/SafeConstructor.class'
           ! jar tf "$spigot_jar" | grep -q '^org/bukkit/'
@@ -40,6 +43,9 @@ jobs:
 
           jar tf "$bungee_jar" | grep -qx 'bungee.yml'
           jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/MoBoxGameLib.class'
+          jar tf "$bungee_jar" | grep -qx 'moboxgame/lib/config.yml'
+          jar tf "$bungee_jar" | grep -qx 'moboxgame/lib/messages.yml'
+          if jar tf "$bungee_jar" | grep '^moboxgame/.*[^/]$' | grep -qv '^moboxgame/lib/'; then exit 1; fi
           jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/Yaml.class'
           jar tf "$bungee_jar" | grep -qx 'org/moboxmc/MoBoxGame/Lib/Shaded/SnakeYaml/constructor/SafeConstructor.class'
           ! jar tf "$bungee_jar" | grep -q '^net/md_5/bungee/api/'
